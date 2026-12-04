@@ -103,6 +103,8 @@ body.idle .key:not(:hover):not(:focus-visible){animation:keyFloat 3.2s ease-in-o
 #rLetter.hit{animation:letterHit .35s ease-out}
 .gbar button{transition:transform .12s,box-shadow .12s,background .12s}
 .gbar button:hover,.gbar button:focus-visible{background:var(--c4);transform:translateY(-3px);box-shadow:0 5px 0 var(--line);outline:none}
+.vbox{overflow:hidden}
+.ficha iframe{top:-40px;height:calc(100% + 40px)} /* oculta la barra negra superior del reproductor de Drive */
 </style>
 </head>
 <body>
@@ -193,6 +195,14 @@ function setupVideo(i){
   var src=local[i]||VIDEOS[LETTERS[i]]||"";
   if(!src)return;
   vempty.hidden=true;
+  var dm=local[i]?null:src.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if(dm){ /* Drive: primero video directo; si falla, reproductor incrustado */
+    vid.hidden=false;vid.muted=false;vid.autoplay=true;
+    var fb=function(){vid.removeEventListener("error",fb);vid.pause();vid.removeAttribute("src");vid.hidden=true;vfr.hidden=false;vfr.src=toEmbed(src)};
+    vid.addEventListener("error",fb);
+    vid.src="https://drive.usercontent.google.com/download?id="+dm[1]+"&export=download&confirm=t";
+    var pp=vid.play();if(pp&&pp.catch)pp.catch(function(){});
+    return}
   var emb=local[i]?null:toEmbed(src);
   if(emb){vfr.hidden=false;vfr.src=emb;return}
   vid.hidden=false;vid.muted=false;vid.autoplay=true;
